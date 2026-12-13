@@ -1,0 +1,25 @@
+name: Surveillance Prix Clavier
+
+on:
+  schedule:
+    # S'exécute automatiquement toutes les 2 heures
+    - cron: '0 */2 * * *'
+  workflow_dispatch: # Permet de lancer un test manuel en un clic
+
+jobs:
+  verifier-prix:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Installer les dépendances
+        run: pip install requests beautifulsoup4
+
+      - name: Lancer le script
+        run: python check_price.py
