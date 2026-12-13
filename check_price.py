@@ -4,7 +4,7 @@ import requests
 from bs4 import BeautifulSoup
 
 # --- CONFIGURATION ---
-BUDGET_MAX = 85.00
+BUDGET_MAX = 60.00
 NTFY_TOPIC = "alert-logitech-9482"  # Mets ici le nom exact de ton canal ntfy
 
 PRODUITS = [
