@@ -1,27 +1,21 @@
-import os
 import re
 import requests
-from bs4 import BeautifulSoup
+from playwright.sync_api import sync_playwright
 
 # --- CONFIGURATION ---
-BUDGET_MAX = 85.00  # Ton prix cible en euros
+BUDGET_MAX = 85.00
 NTFY_TOPIC = "alert-logitech-9482"  # Mets ici le nom exact de ton canal ntfy
 
 PRODUITS = [
     {
         "nom": "Logitech MX Keys Mini (Noir)",
-        "url": "https://www.amazon.com.be/dp/B098JTC5BA"  # Mets l'URL exacte du modèle Noir
+        "url": "https://www.amazon.com.be/dp/B098JTC5BA"
     },
     {
         "nom": "Logitech MX Keys Mini (Rose)",
-        "url": "https://www.amazon.com.be/dp/B098JSK33V"  # Mets l'URL exacte du modèle Rose
+        "url": "https://www.amazon.com.be/dp/B098JSK33V"
     }
 ]
-
-HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-    "Accept-Language": "fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7"
-}
 
 def envoyer_alerte(titre, message, url):
     requests.post(
@@ -34,32 +28,40 @@ def envoyer_alerte(titre, message, url):
         }
     )
 
-def extraire_prix(url):
+def extraire_prix(page, url):
     try:
-        reponse = requests.get(url, headers=HEADERS, timeout=15)
-        soup = BeautifulSoup(reponse.text, "html.parser")
+        page.goto(url, wait_until="domcontentloaded", timeout=30000)
+        page.wait_for_timeout(3000)  # Laisse la page charger le prix
         
-        # Sélecteurs courants pour le prix (ex: Amazon)
-        prix_entier = soup.find("span", class_="a-price-whole")
-        prix_fraction = soup.find("span", class_="a-price-fraction")
+        entier = page.locator("span.a-price-whole").first
+        fraction = page.locator("span.a-price-fraction").first
         
-        if prix_entier and prix_fraction:
-            entier = re.sub(r"[^\d]", "", prix_entier.text)
-            fraction = re.sub(r"[^\d]", "", prix_fraction.text)
-            return float(f"{entier}.{fraction}")
+        if entier.is_visible() and fraction.is_visible():
+            e = re.sub(r"[^\d]", "", entier.inner_text())
+            f = re.sub(r"[^\d]", "", fraction.inner_text())
+            return float(f"{e}.{f}")
             
     except Exception as e:
         print(f"Erreur sur {url} : {e}")
     return None
 
 if __name__ == "__main__":
-    for produit in PRODUITS:
-        prix = extraire_prix(produit["url"])
-        print(f"{produit['nom']} : {prix} €")
+    with sync_playwright() as p:
+        navigateur = p.chromium.launch(headless=True)
+        contexte = navigateur.new_context(
+            user_agent="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+            locale="fr-BE"
+        )
+        page = contexte.new_page()
         
-        if prix is not None and prix <= BUDGET_MAX:
-            envoyer_alerte(
-                titre=f"Baisse de prix : {prix} € !",
-                message=f"Le {produit['nom']} est passé à {prix} € (Budget max : {BUDGET_MAX} €).",
-                url=produit["url"]
-            )
+        for produit in PRODUITS:
+            prix = extraire_prix(page, produit["url"])
+            print(f"{produit['nom']} : {prix} €")
+            
+            if prix is not None and prix <= BUDGET_MAX:
+                envoyer_alerte(
+                    titre=f"Baisse de prix : {prix} € !",
+                    message=f"Le {produit['nom']} est passé à {prix} € (Budget max : {BUDGET_MAX} €).",
+                    url=produit["url"]
+                )
+        navigateur.close()
