@@ -2,9 +2,8 @@ name: Surveillance Prix Clavier
 
 on:
   schedule:
-    # S'exécute automatiquement toutes les 2 heures
     - cron: '0 */2 * * *'
-  workflow_dispatch: # Permet de lancer un test manuel en un clic
+  workflow_dispatch:
 
 jobs:
   verifier-prix:
@@ -19,7 +18,9 @@ jobs:
           python-version: '3.11'
 
       - name: Installer les dépendances
-        run: pip install requests beautifulsoup4
+        run: |
+          pip install requests playwright
+          playwright install chromium
 
       - name: Lancer le script
         run: python check_price.py
