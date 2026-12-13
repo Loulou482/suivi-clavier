@@ -33,7 +33,7 @@ Le système repose sur trois briques légères, gratuites et 100 % autonomes :
 
 ---
 
-## 📂 Structure du dépôt
+## 📂 Structure du dépôt Configuration & Sécurité 
 
 ```text
 suivi-clavier/
