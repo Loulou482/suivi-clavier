@@ -134,6 +134,18 @@ on:
 
 ---
 
+## ⚙️ Protection des informations sensibles (GitHub Secrets)
+Afin de ne pas exposer le nom du canal privé ntfy en clair dans un dépôt public :
+Le nom du canal est stocké dans Settings > Secrets and variables > Actions sous le nom NTFY_TOPIC.
+Le workflow .github/workflows/surveillance.yml injecte ce secret uniquement au moment de l'exécution du script :
+
+- name: Lancer le script
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: python check_price.py
+  
+---
+
 ## 📝 Retour d'expérience (Notes de conception)
 
 * **Gestion des protections anti-bot :** Une première version ciblant Amazon avec `requests` puis un navigateur headless (`Playwright`) s'est heurtée au filtrage des adresses IP cloud. Le basculement vers **Coolblue.be** et l'exploitation des données structurées **JSON-LD** a permis de réduire le temps d'exécution à ~7 secondes tout en éliminant les faux positifs.
