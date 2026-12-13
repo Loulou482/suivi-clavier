@@ -5,7 +5,7 @@ from bs4 import BeautifulSoup
 
 # --- CONFIGURATION ---
 BUDGET_MAX = 85.00  # Ton prix cible en euros
-alert-logitech-9482 = "alerte-mx-mini-9482"  # Remplace par ton nom de canal ntfy
+NTFY_TOPIC = "alert-logitech-9482"  # Mets ici le nom exact de ton canal ntfy
 
 PRODUITS = [
     {
